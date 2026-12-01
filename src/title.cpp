@@ -1,13 +1,11 @@
 #include "helper.h"
+#include <glib-object.h>
 #include <title.h>
 #include <unistd.h>
+#include <gtk/gtk.h>
 
 void set_background_pattern(GtkWidget *widget) {
   // Debug: Print current working directory to console
-  char cwd[1024];
-  if (getcwd(cwd, sizeof(cwd)) != NULL) {
-    g_print("Current working dir: %s\n", cwd);
-  }
 
   gchar *path = resource_path("resources/BITMAP/BITMAP_SCREEN50BMP.png");
   gchar *uri = g_filename_to_uri(
@@ -98,7 +96,12 @@ void create_main_window_800x600(GtkWidget *window) {
 
   GtkWidget *toolbar = gtk_toolbar_new();
   gtk_widget_set_size_request(toolbar, 800, 40);
+
   GtkToolItem *tool_item = gtk_tool_button_new(NULL, "Tool");
+  gtk_toolbar_insert(GTK_TOOLBAR(toolbar), tool_item, -1);
+  g_signal_connect(tool_item, "clicked", G_CALLBACK(on_new_clicked),
+                   (gpointer) "Tool");
+
   gtk_fixed_put(GTK_FIXED(fixed), toolbar, 0, 560);
 
   g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);

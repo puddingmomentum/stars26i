@@ -32,7 +32,7 @@ build/
 
 # Compiled binaries (including the copied resources)
 bin/
-
+obj/
 docs/
 
 # compile_commands symlinks into build/

@@ -1,9 +1,9 @@
 // Copyright 2026 Rob O'Dwyer
 
-#include "include/arena.h"
-#include "include/helper.h"
-#include "include/keyboard.h"
-#include "include/title.h"
+#include "arena.h"
+#include "helper.h"
+#include "keyboard.h"
+#include "title.h"
 #include <gtk/gtk.h>
 
 typedef struct {
@@ -17,7 +17,7 @@ int main(int argc, char *argv[]) {
   gchar *path = resource_path("resources/BITMAP/BITMAP_449.png");
   if (!g_file_test(path, G_FILE_TEST_EXISTS)) {
     g_print("CRITICAL ERROR: resources/BITMAP/BITMAP_449.png not found at %s\n",
-            g_get_current_dir());
+            path);
   } else {
     g_print("SUCCESS: Resource file located.\n");
   }

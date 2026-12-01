@@ -33,6 +33,8 @@ build/
 # Compiled binaries (including the copied resources)
 bin/
 
+docs/
+
 # compile_commands symlinks into build/
 compile_commands.json
 

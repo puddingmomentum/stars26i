@@ -1,0 +1,4 @@
+CompileFlags:
+  BuiltinHeaders: Clangd
+  Add: [-I., -fms-extensions, -fdeclspec, -Iinclude]
+  Remove: [--cflags, -Wunused-variable]

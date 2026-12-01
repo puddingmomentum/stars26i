@@ -1,0 +1,21 @@
+---
+Language: Cpp
+BasedOnStyle: LLVM
+
+# Customize sorting priority blocks
+IncludeCategories:
+  # 1. Main header (e.g., main.h or matching source filename)
+  - Regex:           '^"(.*)\.h"'
+    Priority:        1
+    SortPriority:    1
+  # 2. C System headers (e.g., <stdlib.h>)
+  - Regex:           '^<([^/\.]*)\.h>'
+    Priority:        2
+  # 3. C++ System headers (e.g., <vector>)
+  - Regex:           '^<.*>'
+    Priority:        3
+  # 4. Other project/third-party headers
+  - Regex:           '.*'
+    Priority:        4
+
+SortIncludes: CaseSensitive

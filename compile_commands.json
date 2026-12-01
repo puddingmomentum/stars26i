@@ -1,72 +1,25 @@
 [
-  {
-    "file": "../src/main.c",
-    "arguments": [
-      "C:\\msys64\\ucrt64\\bin\\gcc.exe",
-      "-MD",
-      "-MP",
-      "-DDEBUG",
-      "-I../include",
-      "-m64",
-      "-g",
-      "-std=c17",
-      "-IC:/msys64/ucrt64/include/gtk-3.0",
-      "-IC:/msys64/ucrt64/include/pango-1.0",
-      "-IC:/msys64/ucrt64/include/harfbuzz",
-      "-IC:/msys64/ucrt64/include/cairo",
-      "-IC:/msys64/ucrt64/include/freetype2",
-      "-IC:/msys64/ucrt64/include/pixman-1",
-      "-IC:/msys64/ucrt64/include/gdk-pixbuf-2.0",
-      "-IC:/msys64/ucrt64/include/libpng16",
-      "-IC:/msys64/ucrt64/include/webp",
-      "-DLIBDEFLATE_DLL",
-      "-IC:/msys64/ucrt64/include/atk-1.0",
-      "-IC:/msys64/ucrt64/include/fribidi",
-      "-IC:/msys64/ucrt64/include/glib-2.0",
-      "-IC:/msys64/ucrt64/lib/glib-2.0/include",
-      "-o",
-      "Debug-windows/main.o",
-      "-MF",
-      "Debug-windows/main.d",
-      "-c",
-      "../src/main.c"
-    ],
-    "directory": "C:\\Users\\Rob\\source\\repos\\c\\stars\\build",
-    "output": "Debug-windows/main.o"
-  },
-  {
-    "file": "../src/title.c",
-    "arguments": [
-      "C:\\msys64\\ucrt64\\bin\\gcc.exe",
-      "-MD",
-      "-MP",
-      "-DDEBUG",
-      "-I../include",
-      "-m64",
-      "-g",
-      "-std=c17",
-      "-IC:/msys64/ucrt64/include/gtk-3.0",
-      "-IC:/msys64/ucrt64/include/pango-1.0",
-      "-IC:/msys64/ucrt64/include/harfbuzz",
-      "-IC:/msys64/ucrt64/include/cairo",
-      "-IC:/msys64/ucrt64/include/freetype2",
-      "-IC:/msys64/ucrt64/include/pixman-1",
-      "-IC:/msys64/ucrt64/include/gdk-pixbuf-2.0",
-      "-IC:/msys64/ucrt64/include/libpng16",
-      "-IC:/msys64/ucrt64/include/webp",
-      "-DLIBDEFLATE_DLL",
-      "-IC:/msys64/ucrt64/include/atk-1.0",
-      "-IC:/msys64/ucrt64/include/fribidi",
-      "-IC:/msys64/ucrt64/include/glib-2.0",
-      "-IC:/msys64/ucrt64/lib/glib-2.0/include",
-      "-o",
-      "Debug-windows/title.o",
-      "-MF",
-      "Debug-windows/title.d",
-      "-c",
-      "../src/title.c"
-    ],
-    "directory": "C:\\Users\\Rob\\source\\repos\\c\\stars\\build",
-    "output": "Debug-windows/title.o"
-  }
+          {
+            "directory": "/home/rob/source/repos/c++/stars/build",
+            "file": "/home/rob/source/repos/c++/stars/src/arena.cpp",
+            "command": "cc -MD -MP -I/home/rob/source/repos/c++/stars -I/home/rob/source/repos/c++/stars/include -m64 -g -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/cairo -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/at-spi-2.0 -I/usr/include/atk-1.0 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include -I/usr/include/fribidi -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/sysprof-6 -pthread -o /home/rob/source/repos/c++/stars/build/Debug/x64/arena.o -MF /home/rob/source/repos/c++/stars/build/Debug/x64/arena.d -c /home/rob/source/repos/c++/stars/src/arena.cpp"
+          }
+,
+          {
+            "directory": "/home/rob/source/repos/c++/stars/build",
+            "file": "/home/rob/source/repos/c++/stars/src/keyboard.cpp",
+            "command": "cc -MD -MP -I/home/rob/source/repos/c++/stars -I/home/rob/source/repos/c++/stars/include -m64 -g -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/cairo -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/at-spi-2.0 -I/usr/include/atk-1.0 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include -I/usr/include/fribidi -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/sysprof-6 -pthread -o /home/rob/source/repos/c++/stars/build/Debug/x64/keyboard.o -MF /home/rob/source/repos/c++/stars/build/Debug/x64/keyboard.d -c /home/rob/source/repos/c++/stars/src/keyboard.cpp"
+          }
+,
+          {
+            "directory": "/home/rob/source/repos/c++/stars/build",
+            "file": "/home/rob/source/repos/c++/stars/src/main.cpp",
+            "command": "cc -MD -MP -I/home/rob/source/repos/c++/stars -I/home/rob/source/repos/c++/stars/include -m64 -g -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/cairo -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/at-spi-2.0 -I/usr/include/atk-1.0 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include -I/usr/include/fribidi -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/sysprof-6 -pthread -o /home/rob/source/repos/c++/stars/build/Debug/x64/main.o -MF /home/rob/source/repos/c++/stars/build/Debug/x64/main.d -c /home/rob/source/repos/c++/stars/src/main.cpp"
+          }
+,
+          {
+            "directory": "/home/rob/source/repos/c++/stars/build",
+            "file": "/home/rob/source/repos/c++/stars/src/title.cpp",
+            "command": "cc -MD -MP -I/home/rob/source/repos/c++/stars -I/home/rob/source/repos/c++/stars/include -m64 -g -I/usr/include/gtk-3.0 -I/usr/include/pango-1.0 -I/usr/include/cairo -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/glycin-2 -I/usr/include/at-spi2-atk/2.0 -I/usr/include/at-spi-2.0 -I/usr/include/atk-1.0 -I/usr/include/dbus-1.0 -I/usr/lib/x86_64-linux-gnu/dbus-1.0/include -I/usr/include/fribidi -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/freetype2 -I/usr/include/libpng16 -I/usr/include/gio-unix-2.0 -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/sysprof-6 -pthread -o /home/rob/source/repos/c++/stars/build/Debug/x64/title.o -MF /home/rob/source/repos/c++/stars/build/Debug/x64/title.d -c /home/rob/source/repos/c++/stars/src/title.cpp"
+          }
 ]

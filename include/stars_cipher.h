@@ -69,6 +69,14 @@ public:
   }
 };
 
+enum class FileType : uint8_t {
+  Universe = 0, // .XY
+  Log = 1,      // .X1
+  Host = 2,     // .HST
+  Turn = 3,     // M1
+  History = 4,  // .H1
+};
+
 struct FileHeader {    // type-8 payload, DS:4db2..
   char magic[4];       // "J3J3"
   uint32_t gameId;     // 4db6
@@ -80,6 +88,7 @@ struct FileHeader {    // type-8 payload, DS:4db2..
   int16_t salt() const { return (int16_t)playerSalt >> 5; }
   int16_t player() const { return (int16_t)(playerSalt << 11) >> 11; }
   int16_t shareware() const { return (flags >> 12) & 1; }
+  FileType filetype() const { return static_cast<FileType>(flags & 0xff); }
 };
 
 inline FileHeader parse_header(const uint8_t *p) {
@@ -98,7 +107,5 @@ inline FileHeader parse_header(const uint8_t *p) {
 inline void init_from_header(Cipher &c, const FileHeader &h) {
   c.init(h.gameId, h.salt(), (int16_t)h.turn, h.player(), h.shareware());
 }
-
-int block_walk(const char *filename);
 
 } // namespace stars

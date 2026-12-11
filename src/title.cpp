@@ -1,8 +1,10 @@
 #include "title.h"
+#include "gamestate.h"
 #include "helper.h"
-#include "stars_cipher.h"
 
 #include <glib-object.h>
+#include <glib.h>
+#include <cstring>
 #include <gtk/gtk.h>
 #include <string>
 
@@ -131,11 +133,10 @@ void on_load_clicked(GtkWidget *widget, gpointer data) {
       "Open Stars! Game File", parent, GTK_FILE_CHOOSER_ACTION_OPEN, "_Cancel",
       GTK_RESPONSE_CANCEL, "_Open", GTK_RESPONSE_ACCEPT, NULL);
 
-  const char *stars_patterns[] = {"*.m*",  "*.M*",  "*.xy", "*.XY",
-                                  "*.hst", "*.HST", NULL};
+  const char *stars_patterns[] = {"*.m*", "*.M*", NULL};
   const char *all_patterns[] = {"*", NULL};
-  add_file_filter(GTK_FILE_CHOOSER(dialog),
-                  "Stars! Game Files (*.m*, *.xy, *.hst)", stars_patterns);
+  add_file_filter(GTK_FILE_CHOOSER(dialog), "Stars! Game Files (*.m*)",
+                  stars_patterns);
   add_file_filter(GTK_FILE_CHOOSER(dialog), "All Files (*)", all_patterns);
 
   if (!g_last_game_path.empty()) {
@@ -146,28 +147,26 @@ void on_load_clicked(GtkWidget *widget, gpointer data) {
 
   if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
     char *filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-    if (filename) {
+    gtk_widget_destroy(dialog);
+    if (!filename)
+      return;
+
+    int err = stars::load_game(filename);
+    if (!err) {
       g_last_game_path = filename;
       g_print("Selected Stars! file: %s\n", filename);
+      show_info_dialog(widget, "Game Loaded", filename);
+    } else {
+      gchar *m = g_strdup_printf("Load failed (code: %d)", err);
+      show_info_dialog(widget, "Load Failed", m);
 
-      gchar *basename = g_path_get_basename(filename);
-      gchar *msg =
-          g_strdup_printf("Loaded file:\n%s\n\nPath: %s", basename, filename);
-      gtk_widget_destroy(dialog);
-      show_info_dialog(widget, "Game File Selected", msg);
-
-      int result = stars::block_walk(filename);
-      if (result > 0) {
-        show_info_dialog(widget, "Load Failed", "Failed to decode file");
-      }
-      g_free(msg);
-      g_free(basename);
-      g_free(filename);
-      return;
+      g_free(m);
     }
-  }
 
-  gtk_widget_destroy(dialog);
+    g_free(filename);
+
+    return;
+  }
 }
 
 void on_exit_clicked(GtkWidget *widget, gpointer data) {
@@ -225,4 +224,36 @@ void create_main_window_800x600(GtkWidget *window) {
   gtk_overlay_add_overlay(GTK_OVERLAY(overlay), button_box);
 
   g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
+}
+
+const char *load_error_text(int err) {
+  switch (err) {
+  case 30:
+    return "The .XY file isn't a universe file.";
+  case 31:
+    return "Pick a player turn file (.M1, .M2, ...).";
+  case 32:
+    return "The .M and .XY files are from different games.";
+  }
+  const char *which = err >= 20 ? "universe (.XY)" : "turn (.M)";
+  static char buf[128];
+  const char *why;
+  switch (err % 10) {
+  case 1:
+    why = "couldn't be opened";
+    break;
+  case 2:
+    why = "is truncated";
+    break;
+  case 3:
+    why = "has extra data at the end";
+    break;
+  case 4:
+    why = "isn't a Stars! file";
+    break;
+  default:
+    why = "failed to load";
+  }
+  g_snprintf(buf, sizeof buf, "The %s file %s.", which, why);
+  return buf;
 }

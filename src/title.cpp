@@ -145,28 +145,26 @@ void on_load_clicked(GtkWidget *widget, gpointer data) {
     g_free(dir);
   }
 
+  char *filename = NULL;
   if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
-    char *filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-    gtk_widget_destroy(dialog);
-    if (!filename)
-      return;
-
-    int err = stars::load_game(filename);
-    if (!err) {
-      g_last_game_path = filename;
-      g_print("Selected Stars! file: %s\n", filename);
-      show_info_dialog(widget, "Game Loaded", filename);
-    } else {
-      gchar *m = g_strdup_printf("Load failed (code: %d)", err);
-      show_info_dialog(widget, "Load Failed", m);
-
-      g_free(m);
-    }
-
-    g_free(filename);
-
-    return;
+    filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
   }
+  gtk_widget_destroy(dialog);
+  if (!filename)
+    return;
+
+  int err = stars::load_game(filename);
+  if (!err) {
+    g_last_game_path = filename;
+    g_print("Selected Stars! file: %s\n", filename);
+    show_info_dialog(widget, "Game Loaded", filename);
+  } else {
+    gchar *m = g_strdup_printf("%s (code: %d)", load_error_text(err), err);
+    show_info_dialog(widget, "Load Failed", m);
+    g_free(m);
+  }
+
+  g_free(filename);
 }
 
 void on_exit_clicked(GtkWidget *widget, gpointer data) {

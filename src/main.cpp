@@ -8,7 +8,7 @@
 
 typedef struct {
   uint32_t seed;
-  Arena stack_arena;
+  Arena *stack_arena;
 } GlobalState;
 
 GlobalState g_State = {0};

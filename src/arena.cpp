@@ -5,7 +5,7 @@
 #include <string.h>
 
 Arena *ArenaAlloc(uint64_t size) {
-  Arena *arena = (Arena *)malloc(sizeof(Arena));
+  std::unique_ptr<Arena> arena = std::make_unique<Arena> malloc(sizeof(Arena));
   if (arena == NULL)
     return NULL;
   arena->arena = (uint8_t *)malloc(size);

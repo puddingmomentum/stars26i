@@ -104,7 +104,10 @@ do
 	if _ACTION and _ACTION ~= "distclean" then
 		local gtk = gtk_flags()
 
-		externalincludedirs(gtk.includedirs)
+		-- Use includedirs (not externalincludedirs) because -isystem on a standard
+		-- system include dir (e.g. /ucrt64/include from MSYS2 pkg-config) breaks
+		-- GCC's #include_next <stdlib.h> in <cstdlib>.
+		includedirs(gtk.includedirs)
 		libdirs(gtk.libdirs)
 		links(gtk.links)
 

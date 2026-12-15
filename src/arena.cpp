@@ -1,21 +1,15 @@
 // Copyright 2026 Robert O'Dwyer
 #include "arena.h"
 #include <stddef.h>
-#include <stdlib.h>
 #include <string.h>
 
-Arena *ArenaAlloc(uint64_t size) {
-  std::unique_ptr<Arena> arena = std::make_unique<Arena> malloc(sizeof(Arena));
-  if (arena == NULL)
-    return NULL;
-  arena->arena = (uint8_t *)malloc(size);
-  if (arena->arena == NULL) {
-    free(arena);
-    return NULL;
-  }
+std::unique_ptr<Arena> ArenaAlloc(uint64_t size) {
+  std::unique_ptr<Arena> arena = std::make_unique<Arena>();
+  arena->arena = std::make_unique<uint8_t[]>(size);
   arena->stack_alloc_pos = 0;
   arena->restore_stack_alloc_pos = 0;
   arena->capacity = size;
+  arena->peek_pos = 0;
 
   return arena;
 }
@@ -38,18 +32,13 @@ void *ArenaPush(Arena *arena, uint64_t size) {
   if (aligned_pos > arena->capacity || size > arena->capacity - aligned_pos) {
     return NULL;
   }
-  void *result = arena->arena + aligned_pos;
+  void *result = arena->arena.get() + aligned_pos;
   arena->stack_alloc_pos = aligned_pos + size;
 
-  return result;
-}
+  if (arena->stack_alloc_pos > arena->peek_pos)
+    arena->peek_pos = arena->stack_alloc_pos;
 
-void ArenaRelease(Arena *arena) {
-  if (arena) {
-    if (arena->arena)
-      free(arena->arena);
-    free(arena);
-  }
+  return;
 }
 
 uint64_t ArenaGetPos(Arena *arena) { return arena->stack_alloc_pos; }

@@ -1,6 +1,6 @@
 #include "helper.h"
 
-gchar *resource_path(const gchar *rel) {
+std::string resource_path(const gchar *rel) {
   gchar *exe_dir = NULL;
 
 #ifdef _WIN32
@@ -17,5 +17,7 @@ gchar *resource_path(const gchar *rel) {
   gchar *path = g_build_filename(exe_dir, rel, NULL);
   g_free(exe_dir);
 
-  return path;
+  std::string result = path ? path : "";
+
+  return result;
 }

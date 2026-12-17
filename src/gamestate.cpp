@@ -61,8 +61,10 @@ std::unique_ptr<GameFile> load_file(const char *filename, int &err) {
     uint16_t hdr = d[pos] | d[pos + 1] << 8;
     int type = hdr >> 10, len = hdr & 0x3ff;
 
-    if (pos == 0 && type != 8)
+    if (pos == 0 && type != 8) {
+      err = 4;
       return nullptr;
+    }
 
     if (pos + 2 + len > d.size()) {
       std::fprintf(stderr, "truncated block at %zx\n", pos);

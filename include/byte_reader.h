@@ -25,6 +25,11 @@ struct ByteReader {
     }
   }
 
+  ByteReader(const uint8_t *d, size_t s) : data(d), size(s) {}
+  ByteReader(const std::vector<uint8_t> &&) = delete;
+  explicit ByteReader(const std::vector<uint8_t> &buf)
+      : data(buf.data()), size(buf.size()) {}
+
   std::string cstr() {
     std::string result;
 
@@ -97,10 +102,6 @@ struct ByteReader {
       return 0;
     }
   }
-
-  ByteReader(const uint8_t *d, size_t s) : data(d), size(s) {}
-  explicit ByteReader(const std::vector<uint8_t> &buf)
-      : data(buf.data()), size(buf.size()) {}
 
   std::string stars_string() {
     uint8_t byte_len = u8();

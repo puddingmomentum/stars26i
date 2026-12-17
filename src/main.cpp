@@ -20,24 +20,16 @@ int main(int argc, char *argv[]) {
   } else {
     g_print("SUCCESS: Resource file located.\n");
   }
-  //
-  // gtk_init(&argc, &argv);
-  //
-  // uint32_t seed = (uint32_t)g_get_monotonic_time() / 1000;
-  //
-  // GtkWidget *window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
-  // create_main_window_800x600(window);
-  //
-  // gtk_widget_show_all(window);
-  // gtk_main();
 
-  test();
+  gtk_init(&argc, &argv);
+
+  uint32_t seed = (uint32_t)g_get_monotonic_time() / 1000;
+
+  GtkWidget *window = gtk_window_new(GTK_WINDOW_TOPLEVEL);
+  create_main_window_800x600(window);
+
+  gtk_widget_show_all(window);
+  gtk_main();
 
   return 0;
-}
-
-void test() {
-  std::vector<uint8_t> golem = {0x04, 0xb6, 0x75, 0x2d, 0xbf};
-  auto br = stars::ByteReader(golem);
-  std::cout << br.stars_string() << std::endl;
 }

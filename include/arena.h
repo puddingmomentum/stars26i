@@ -2,16 +2,17 @@
 #define ARENA_H
 
 #include <inttypes.h>
+#include <memory>
 
 typedef struct Arena {
-  uint8_t *arena;
+  std::unique_ptr<uint8_t[]> arena;
   uint64_t stack_alloc_pos;
   uint64_t restore_stack_alloc_pos;
   uint64_t capacity;
+  uint64_t peek_pos;
 } Arena;
 
-Arena *ArenaAlloc(uint64_t size);
-void ArenaRelease(Arena *arena);
+std::unique_ptr<Arena> ArenaAlloc(uint64_t size);
 void *ArenaPush(Arena *arena, uint64_t size);
 void *ArenaPushZero(Arena *arena, uint64_t size);
 

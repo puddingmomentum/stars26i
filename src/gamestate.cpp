@@ -21,11 +21,11 @@ int load_game(const char *filename) {
   xy_upper.replace_extension(".XY");
 
   int errXY = 0;
-  auto xy = stars::load_file(xy_upper.string().c_str(), &errXY);
+  auto xy = stars::load_file(xy_upper.string().c_str(), errXY);
   if (!xy && errXY == 1) {
     std::filesystem::path xy_lower(filename);
     xy_lower.replace_extension(".xy");
-    xy = stars::load_file(xy_lower.string().c_str(), &errXY);
+    xy = stars::load_file(xy_lower.string().c_str(), errXY);
   }
 
   if (!xy)
@@ -41,16 +41,17 @@ int load_game(const char *filename) {
   return 0;
 }
 
-std::unique_ptr<GameFile> load_file(const char *filename, int *err) {
+std::unique_ptr<GameFile> load_file(const char *filename, int &err) {
 
   size_t pos = 0;
   stars::Cipher c;
   auto gf = std::make_unique<GameFile>();
+  bool gotHeader = false;
   bool gotFooter = false;
 
   std::ifstream f(filename, std::ios::binary);
   if (!f) {
-    *err = 1; // couldn't open stream/file.
+    err = 1; // couldn't open stream/file.
     return nullptr;
   }
 
@@ -60,9 +61,12 @@ std::unique_ptr<GameFile> load_file(const char *filename, int *err) {
     uint16_t hdr = d[pos] | d[pos + 1] << 8;
     int type = hdr >> 10, len = hdr & 0x3ff;
 
+    if (pos == 0 && type != 8)
+      return nullptr;
+
     if (pos + 2 + len > d.size()) {
       std::fprintf(stderr, "truncated block at %zx\n", pos);
-      *err = 2;
+      err = 2;
       return nullptr;
     }
 
@@ -70,15 +74,16 @@ std::unique_ptr<GameFile> load_file(const char *filename, int *err) {
     uint8_t *p = d.data() + pos + 2;
 
     if (type == 8) {
-      if (len < 16) {
-        *err = 4;
+      if (len < 16 || gotHeader) {
+        err = 4;
         return nullptr;
       }
       gf->header = stars::parse_header(p);
       if (std::memcmp(gf->header.magic, "J3J3", 4) != 0) {
-        *err = 4;
+        err = 4;
         return nullptr;
       }
+      gotHeader = true;
       stars::init_from_header(c, gf->header);
     } else if (type != 0) {
       c.crypt(p, len); // decrypt in place
@@ -97,7 +102,7 @@ std::unique_ptr<GameFile> load_file(const char *filename, int *err) {
     if (type == 7 && len >= 12) {
       size_t n = 4 * ((p[10] | p[11] << 8) & 0x3ff); // .xy planet records
       if (pos + n > d.size()) {
-        *err = 2; // no footer or not Stars! file
+        err = 2; // no footer or not Stars! file
         return nullptr;
       }
 
@@ -110,17 +115,21 @@ std::unique_ptr<GameFile> load_file(const char *filename, int *err) {
       break;
   }
 
+  if (!gotHeader) {
+    err = 4;
+    return nullptr;
+  }
   if (!gotFooter) {
-    *err = 2; // truncated or not valid Stars! save
+    err = 2; // truncated or not valid Stars! save
     return nullptr;
   }
 
   if (pos != d.size()) {
-    *err = 3; // junk after footer
+    err = 3; // junk after footer
     return nullptr;
   }
 
-  *err = 0;
+  err = 0;
   return gf;
 }
 

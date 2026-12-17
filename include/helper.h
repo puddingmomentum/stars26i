@@ -1,7 +1,8 @@
 #ifndef HELPER_H
 #define HELPER_H
 #include <glib.h>
+#include <string>
 
-gchar *resource_path(const gchar *rel);
+std::string resource_path(const gchar *rel);
 
 #endif

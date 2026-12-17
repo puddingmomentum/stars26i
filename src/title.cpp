@@ -74,9 +74,10 @@ GtkWidget *create_title_button(const char *label, GCallback callback,
 } // namespace
 
 void set_background_pattern(GtkWidget *widget) {
-  gchar *path = resource_path("resources/BITMAP/BITMAP_SCREEN50BMP.png");
-  gchar *uri = g_filename_to_uri(
-      path, NULL, NULL); // file:///...., handles spaces and Windows paths
+  auto path = resource_path("resources/BITMAP/BITMAP_SCREEN50BMP.png");
+  gchar *uri =
+      g_filename_to_uri(path.c_str(), NULL,
+                        NULL); // file:///...., handles spaces and Windows paths
 
   GtkCssProvider *provider = gtk_css_provider_new();
 
@@ -99,7 +100,6 @@ void set_background_pattern(GtkWidget *widget) {
   g_object_unref(provider);
   g_free(css);
   g_free(uri);
-  g_free(path);
 }
 
 void on_new_clicked(GtkWidget *widget, gpointer data) {
@@ -115,7 +115,7 @@ void on_continue_clicked(GtkWidget *widget, gpointer data) {
   if (g_last_game_path.empty()) {
     show_info_dialog(widget, "Continue Game",
                      "No recent game found.\n\n"
-                     "Use \"Load Game...\" to open a .M*, .XY, or .HST file.");
+                     "Use \"Load Game...\" to open a .M* file.");
     return;
   }
 
@@ -133,7 +133,7 @@ void on_load_clicked(GtkWidget *widget, gpointer data) {
       "Open Stars! Game File", parent, GTK_FILE_CHOOSER_ACTION_OPEN, "_Cancel",
       GTK_RESPONSE_CANCEL, "_Open", GTK_RESPONSE_ACCEPT, NULL);
 
-  const char *stars_patterns[] = {"*.m*", "*.M*", NULL};
+  const char *stars_patterns[] = {"*.m[0-9]*", "*.M[0-9]*", NULL};
   const char *all_patterns[] = {"*", NULL};
   add_file_filter(GTK_FILE_CHOOSER(dialog), "Stars! Game Files (*.m*)",
                   stars_patterns);
@@ -145,28 +145,26 @@ void on_load_clicked(GtkWidget *widget, gpointer data) {
     g_free(dir);
   }
 
+  char *filename = NULL;
   if (gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT) {
-    char *filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
-    gtk_widget_destroy(dialog);
-    if (!filename)
-      return;
-
-    int err = stars::load_game(filename);
-    if (!err) {
-      g_last_game_path = filename;
-      g_print("Selected Stars! file: %s\n", filename);
-      show_info_dialog(widget, "Game Loaded", filename);
-    } else {
-      gchar *m = g_strdup_printf("Load failed (code: %d)", err);
-      show_info_dialog(widget, "Load Failed", m);
-
-      g_free(m);
-    }
-
-    g_free(filename);
-
-    return;
+    filename = gtk_file_chooser_get_filename(GTK_FILE_CHOOSER(dialog));
   }
+  gtk_widget_destroy(dialog);
+  if (!filename)
+    return;
+
+  int err = stars::load_game(filename);
+  if (!err) {
+    g_last_game_path = filename;
+    g_print("Selected Stars! file: %s\n", filename);
+    show_info_dialog(widget, "Game Loaded", filename);
+  } else {
+    gchar *m = g_strdup_printf("%s (code: %d)", load_error_text(err), err);
+    show_info_dialog(widget, "Load Failed", m);
+    g_free(m);
+  }
+
+  g_free(filename);
 }
 
 void on_exit_clicked(GtkWidget *widget, gpointer data) {
@@ -181,9 +179,8 @@ void create_main_window_800x600(GtkWidget *window) {
   gtk_window_set_resizable(GTK_WINDOW(window), FALSE);
   gtk_window_set_position(GTK_WINDOW(window), GTK_WIN_POS_CENTER);
 
-  gchar *icon_path = resource_path("resources/ICON/ICON_STARSICO.ico");
-  gtk_window_set_icon_from_file(GTK_WINDOW(window), icon_path, NULL);
-  g_free(icon_path);
+  auto icon_path = resource_path("resources/ICON/ICON_STARSICO.ico");
+  gtk_window_set_icon_from_file(GTK_WINDOW(window), icon_path.c_str(), NULL);
 
   GtkWidget *overlay = gtk_overlay_new();
   gtk_container_add(GTK_CONTAINER(window), overlay);
@@ -194,10 +191,9 @@ void create_main_window_800x600(GtkWidget *window) {
   gtk_widget_set_size_request(fixed, 800, 600);
   gtk_container_add(GTK_CONTAINER(overlay), fixed);
 
-  gchar *path = resource_path("resources/BITMAP/BITMAP_449.png");
-  GtkWidget *main_title_img = gtk_image_new_from_file(path);
+  auto path = resource_path("resources/BITMAP/BITMAP_449.png");
+  GtkWidget *main_title_img = gtk_image_new_from_file(path.c_str());
   gtk_fixed_put(GTK_FIXED(fixed), main_title_img, 0, 0);
-  g_free(path);
 
   GtkWidget *button_box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 16);
   gtk_widget_set_halign(button_box, GTK_ALIGN_CENTER);

@@ -32,6 +32,10 @@ struct ByteReader {
       uint8_t ch = u8();
       if (ch == '\0')
         break;
+      if (eof()) {
+        failed = true;
+        break;
+      }
       result.push_back(static_cast<char>(ch));
     }
 
@@ -100,14 +104,17 @@ struct ByteReader {
 
   std::string stars_string() {
     uint8_t byte_len = u8();
-    uint8_t total_nibbles = byte_len * 2;
+    size_t total_nibbles = byte_len * 2;
     size_t start = pos;
-    pos += byte_len;
 
     if (!ok() || byte_len == 0) {
+      return "";
+    }
+    if (!has(byte_len)) {
       failed = true;
       return "";
     }
+    pos += byte_len;
 
     size_t nib = 0;
     auto next_nibble = [&]() -> uint8_t {
@@ -125,29 +132,31 @@ struct ByteReader {
         result.push_back(" aehilnorst"[n]);
       }
       if (n >= 0xB && n <= 0xE) {
-        uint8_t n2 = next_nibble();
-        switch (n2) {
-        case 0xB:
-          result.push_back("ABCDEFGHIJKLMNOP"[n2]);
-          break;
-        case 0xC:
-          result.push_back("QRSTUVWXYZ012345"[n2]);
-          break;
-        case 0xD:
-          result.push_back("6789bcdfgjkmpquv"[n2]);
-          break;
-        case 0xE:
-          result.push_back("wxyz+-,!.?:;'*%$"[n2]);
-          break;
-        case 0xF:
-          if ((total_nibbles - nib) < 2) {
+        if (nib < total_nibbles) {
+          uint8_t n2 = next_nibble();
+          switch (n) {
+          case 0xB:
+            result.push_back("ABCDEFGHIJKLMNOP"[n2]);
             break;
-            uint8_t lo = next_nibble();
-            uint8_t hi = next_nibble();
-            result.push_back(static_cast<char>((hi << 4) | lo));
+          case 0xC:
+            result.push_back("QRSTUVWXYZ012345"[n2]);
+            break;
+          case 0xD:
+            result.push_back("6789bcdfgjkmpquv"[n2]);
+            break;
+          case 0xE:
+            result.push_back("wxyz+-,!.?:;'*%$"[n2]);
             break;
           }
         }
+      }
+      if (n == 0xF) {
+        if ((total_nibbles - nib) < 2) {
+          break;
+        }
+        uint8_t lo = next_nibble();
+        uint8_t hi = next_nibble();
+        result.push_back(static_cast<char>((hi << 4) | lo));
       }
     }
     return result;

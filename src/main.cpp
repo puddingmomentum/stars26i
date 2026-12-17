@@ -11,16 +11,15 @@
 std::unique_ptr<Arena> stack_arena;
 
 int main(int argc, char *argv[]) {
-  test();
-  // stack_arena = ArenaAlloc(4 * 1024 * 1024);
-  // std::string path = resource_path("resources/BITMAP/BITMAP_449.png");
-  // if (!g_file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
-  //   g_print("CRITICAL ERROR: resources/BITMAP/BITMAP_449.png not found at
-  //   %s\n",
-  //           path.c_str());
-  // } else {
-  //   g_print("SUCCESS: Resource file located.\n");
-  // }
+  stack_arena = ArenaAlloc(4 * 1024 * 1024);
+  std::string path = resource_path("resources/BITMAP/BITMAP_449.png");
+  if (!g_file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
+    g_print(
+        "CRITICAL ERROR: resources/BITMAP/BITMAP_449.png not found at %s\n ",
+        path.c_str());
+  } else {
+    g_print("SUCCESS: Resource file located.\n");
+  }
   //
   // gtk_init(&argc, &argv);
   //
@@ -31,6 +30,8 @@ int main(int argc, char *argv[]) {
   //
   // gtk_widget_show_all(window);
   // gtk_main();
+
+  test();
 
   return 0;
 }

@@ -1,16 +1,16 @@
 # stars26i — Session Handover
 
 **Date:** 2026-12-17  
-**Branch:** `main` @ `301f448` (`ByteRreader`), in sync with `origin/main` (clean working tree)
+**Branch:** `main` @ `2af7266` (`HANDOVER 1`), in sync with `origin/main`
 
 > **Collaboration reminder (`AGENTS.md`):** The user is actively learning C++ and prefers to write edits and refactors themselves. Explain concepts, point out bugs/options, and ask before modifying source files unless explicitly asked.
 
 ---
 
 ## 1. Git & Repository State
-- `main` (`301f448`) is up to date with `origin/main`.
+- `main` (`2af7266`) is up to date with `origin/main`.
 - Merged branch `feature/map` still exists locally (`c34f630`) and on origin (`8b6be9d`). It only contained `load_file` / `std::string` cleanup (no map code) and is already merged into `main`.
-- **Gitignore note:** `docs/` is listed in `.gitignore` (because `docs/stars_ghidra.md` is ~148 MB). As a result, `docs/HANDOVER.md` is untracked unless you force-add it (`git add -f docs/HANDOVER.md`) or add `!docs/HANDOVER.md` to `.gitignore`.
+- **Gitignore note:** `docs/` is listed in `.gitignore` (because `docs/stars_ghidra.md` is ~148 MB). `docs/HANDOVER.md` and `docs/racewizard.cpp` are already force-tracked in Git, so edits to them show up normally; any *new* files in `docs/` are ignored unless added with `git add -f`.
 
 ---
 
@@ -48,8 +48,7 @@ Currently unfinished/buggy (the `test()` call in `src/main.cpp` on `golem = {0x0
 - `main()` has `stack_arena` allocation, resource check, `gtk_init`, and `create_main_window_800x600` commented out, running only `test()`. Restore `main()` once `ByteReader` testing is finished or moved to a separate test target/flag.
 - `include/main.h` still holds `stars_charset[]` and `void test();`.
 
-### Other Placeholders & Doc Drift
-- **`AGENTS.md` drift:** Still states `C++17` (now `C++23` in `premake5.lua` and `.clangd`) and lowercase `debug_x64`/`release_x64` (actual `build/Makefile` configurations are `Debug_x64`/`Release_x64`, matching `compile.sh`).
+### Other Placeholders
 - **`src/title.cpp`:** `New Game`, `Continue`, and post-load action are placeholder message dialogs; galaxy map view is not implemented yet.
 - **`src/arena.cpp`:** `stack_arena` (4 MB) is not yet wired into block parsing or game state allocation.
 - **`src/keyboard.cpp`:** `on_key_press` stub is not yet connected.
@@ -68,9 +67,16 @@ Currently unfinished/buggy (the `test()` call in `src/main.cpp` on `golem = {0x0
 
 ---
 
-## 5. Key Files & Build/Run Commands
+## 5. Future / Planned Features *(preserve across handovers)*
+- **Lua scripting:** Embed the **standard Lua C library** (C API). For portability across Linux `gmake`, `--mxe`, and `vs2022`, vendor the official Lua C sources (e.g. `third_party/lua/`, excluding `lua.c` and `luac.c`) and compile them as a `StaticLib` in `premake5.lua`.
+- **Race Wizard (`New Game`):** Build the GTK 3 wizard from `docs/racewizard.cpp`.
+
+---
+
+## 6. Key Files & Build/Run Commands
 - **Sample saves (turn 76, 3 players, 160 planets):** `resources/stars_sav/` (`1.XY`, `1.HST`, `1.M1`–`M3`, `1.H1`–`H3`, `1.X1`).
+  - Known block types: `.XY` = `8` (header), `7` + `4 * planetCount` unencrypted planet trailer; `.M*` = `6` (players/races), `13`/`14` (detailed/partial planets), `28` (production queue), `26`/`27` & `16`/`17` (ship designs & fleets), `12`/`31` (messages/metadata).
 - **Reverse-engineering artifacts:** `docs/stars_ghidra.md` (gitignored, 148 MB), `stars.gpr`, `stars.rep/`, `docs/racewizard.cpp`, `tools/cipher/`.
-- **Build & run (`compile.sh` / `run.sh`):**
-  - `cd build && make config=Release_x64` (or `Debug_x64`)
-  - `cd bin/Release-windows && ./stars.exe`
+- **Build & run:**
+  - `make -C build config=debug_x64` / `release_x64` (or `Debug_x64` / `Release_x64` depending on Premake version — check `build/Makefile`).
+  - `compile.sh` (`config=Release_x64`) and `run.sh` (`bin/Release-windows/stars.exe`) are Windows/MSYS2 shortcuts.

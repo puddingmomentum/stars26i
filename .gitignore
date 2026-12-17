@@ -26,6 +26,7 @@
 *.dSYM/
 *.idb
 *.pdb
+*.sh
 
 # premake-generated build files, objects and compile databases
 build/
@@ -33,7 +34,6 @@ build/
 # Compiled binaries (including the copied resources)
 bin/
 obj/
-docs/
 
 # compile_commands symlinks into build/
 compile_commands.json

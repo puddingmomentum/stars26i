@@ -38,7 +38,7 @@ void *ArenaPush(Arena *arena, uint64_t size) {
   if (arena->stack_alloc_pos > arena->peek_pos)
     arena->peek_pos = arena->stack_alloc_pos;
 
-  return;
+  return result;
 }
 
 uint64_t ArenaGetPos(Arena *arena) { return arena->stack_alloc_pos; }

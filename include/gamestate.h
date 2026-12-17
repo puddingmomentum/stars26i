@@ -24,7 +24,7 @@ inline std::unique_ptr<GameFile> turn;     // .M*
 inline std::unique_ptr<GameFile> universe; // .XY
 
 int load_game(const char *filename);
-std::unique_ptr<GameFile> load_file(const char *filename, int *err);
+std::unique_ptr<GameFile> load_file(const char *filename, int &err);
 
 } // namespace stars
 #endif

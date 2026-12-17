@@ -18,6 +18,7 @@ std::string resource_path(const gchar *rel) {
   g_free(exe_dir);
 
   std::string result = path ? path : "";
+  g_free(path);
 
   return result;
 }

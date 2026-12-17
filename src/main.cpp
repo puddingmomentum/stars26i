@@ -10,7 +10,7 @@ std::unique_ptr<Arena> stack_arena;
 int main(int argc, char *argv[]) {
   stack_arena = ArenaAlloc(4 * 1024 * 1024);
   std::string path = resource_path("resources/BITMAP/BITMAP_449.png");
-  if (!g_file_test(path, G_FILE_TEST_EXISTS)) {
+  if (!g_file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
     g_print("CRITICAL ERROR: resources/BITMAP/BITMAP_449.png not found at %s\n",
             path.c_str());
   } else {

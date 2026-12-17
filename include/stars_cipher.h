@@ -84,6 +84,19 @@ struct FileHeader {    // type-8 payload, DS:4db2..
   uint16_t turn;       // 4dbc
   uint16_t playerSalt; // 4dbe: low 5 bits player, >>5 salt
   uint16_t flags;      // 4dc0: low byte file type, bit 12 shareware
+  static constexpr uint8_t kVersionMajor = 2;
+  static constexpr uint8_t kMinVersionMinor = 49;
+  static constexpr uint8_t kMaxVersionMinor = 81;
+
+  uint8_t version_major() const { return version >> 12; }
+  uint8_t version_minor() const { return (version >> 5) & 0x7f; }
+  uint8_t version_inc() const { return version & 0x1f; }
+
+  bool is_supported_version() const {
+    return version_major() == kVersionMajor &&
+           version_minor() >= kMinVersionMinor &&
+           version_minor() <= kMaxVersionMinor;
+  }
 
   int16_t salt() const { return (int16_t)playerSalt >> 5; }
   int16_t player() const { return (int16_t)(playerSalt << 11) >> 11; }

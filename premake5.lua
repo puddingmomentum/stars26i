@@ -46,7 +46,11 @@ local function gtk_flags()
 		output = output:gsub("%s+$", "")
 		if not ok or output == "" then
 			error(
-				"'" .. pkgconfig .. " " .. args .. " gtk+-3.0' failed. "
+				"'"
+					.. pkgconfig
+					.. " "
+					.. args
+					.. " gtk+-3.0' failed. "
 					.. "Install GTK 3 development files and make sure pkg-config can find them.",
 				0
 			)
@@ -88,7 +92,7 @@ project("stars")
 do
 	kind("WindowedApp")
 	language("C++")
-	cppdialect("C++17")
+	cppdialect("C++23")
 	architecture("x86_64")
 
 	targetdir("bin/%{cfg.buildcfg}-%{cfg.system}")

@@ -247,6 +247,8 @@ const char *load_error_text(int err) {
   case 4:
     why = "isn't a Stars! file";
     break;
+  case 5:
+    why = "is from an unsupported Stars! version";
   default:
     why = "failed to load";
   }

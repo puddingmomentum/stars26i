@@ -1,4 +1,4 @@
 CompileFlags:
   BuiltinHeaders: Clangd
-  Add: [-I., -fms-extensions, -fdeclspec, -Iinclude]
+  Add: [-I., -fms-extensions, -fdeclspec, -Iinclude, -xc++, -std=c++23]
   Remove: [--cflags, -Wunused-variable]

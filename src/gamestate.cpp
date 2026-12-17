@@ -10,7 +10,7 @@ namespace stars {
 int load_game(const char *filename) {
 
   int errM = 0;
-  auto m = stars::load_file(filename, &errM);
+  auto m = stars::load_file(filename, errM);
 
   if (!m)
     return 10 + errM;
@@ -81,6 +81,10 @@ std::unique_ptr<GameFile> load_file(const char *filename, int &err) {
       gf->header = stars::parse_header(p);
       if (std::memcmp(gf->header.magic, "J3J3", 4) != 0) {
         err = 4;
+        return nullptr;
+      }
+      if (!gf->header.is_supported_version()) {
+        err = 5;
         return nullptr;
       }
       gotHeader = true;

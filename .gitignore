@@ -26,7 +26,6 @@
 *.dSYM/
 *.idb
 *.pdb
-*.sh
 
 # premake-generated build files, objects and compile databases
 build/

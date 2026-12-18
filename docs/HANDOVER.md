@@ -1,16 +1,16 @@
 # stars26i — Session Handover
 
-**Date:** 2026-12-17  
-**Branch:** `main` @ `2af7266` (`HANDOVER 1`), in sync with `origin/main`
+**Date:** 2026-12-18  
+**Branch:** `main` @ `a513c1e` (`Partial parse_universe`), in sync with `origin/main`
 
 > **Collaboration reminder (`AGENTS.md`):** The user is actively learning C++ and prefers to write edits and refactors themselves. Explain concepts, point out bugs/options, and ask before modifying source files unless explicitly asked.
 
 ---
 
 ## 1. Git & Repository State
-- `main` (`2af7266`) is up to date with `origin/main`.
-- Merged branch `feature/map` still exists locally (`c34f630`) and on origin (`8b6be9d`). It only contained `load_file` / `std::string` cleanup (no map code) and is already merged into `main`.
-- **Gitignore note:** `docs/` is listed in `.gitignore` (because `docs/stars_ghidra.md` is ~148 MB). `docs/HANDOVER.md` and `docs/racewizard.cpp` are already force-tracked in Git, so edits to them show up normally; any *new* files in `docs/` are ignored unless added with `git add -f`.
+- `main` (`a513c1e`) is up to date with `origin/main`.
+- Merged branch `feature/map` still exists locally (`c34f630`). It only contained `load_file` / `std::string` cleanup (no map code) and is already merged into `main`.
+- **Gitignore / untracked heads-up:** `docs/` was removed from `.gitignore` in `db0bfea`, so `docs/stars_ghidra.md` (~148 MB) currently appears as untracked (`?? docs/stars_ghidra.md`) — re-ignore it (e.g. `docs/stars_ghidra.md` in `.gitignore`) before running `git add .`. `*.sh` is now gitignored (`compile.sh` and `run.sh` were untracked in `db0bfea`). `tools/cipher/__pycache__/stars_decrypt.cpython-314.pyc` was accidentally committed in `db0bfea` and can be removed from Git with `git rm --cached` + `__pycache__/` in `.gitignore`.
 
 ---
 
@@ -25,28 +25,28 @@
   - Fixed missing `err = 4` when block 0 is not type 8 in `src/gamestate.cpp`, and missing `break;` after `case 5` in `src/title.cpp`.
   - Added `include/byte_reader.h` (`stars::ByteReader`) for little-endian binary parsing and Stars! compressed string decoding.
   - Added `void test();` in `include/main.h` and `src/main.cpp`, temporarily commenting out GTK / `stack_arena` startup in `main()` to test `ByteReader::stars_string()`.
+- **`db0bfea` (`ByteReader unit test`):**
+  - Fixed all `ByteReader::stars_string()` bugs in `include/byte_reader.h` (correct `switch (n)`, `0xF` raw ASCII + trailing padding handling, `has(byte_len)` bounds check before advancing `pos`, `size_t` nibble count, `byte_len == 0` returning `""`, deleted rvalue `std::vector<uint8_t>&&` constructor) and updated `cstr()` to set `failed = true` on EOF without NUL.
+  - Added unit test suite `tests/test_byte_reader.cpp`.
+  - Restored GTK 3 + `stack_arena` startup in `src/main.cpp`.
+  - Updated `.gitignore` (`*.sh` ignored, `docs/` removed) and `AGENTS.md`; added `docs/stars_decrypt.cpp`.
+- **`a513c1e` (`Partial parse_universe`):**
+  - Started Phase 3 (`.XY` universe decoding): added `include/universe.h` (`PlanetPos`, `UniverseData`, `parse_universe`) and initial skeleton in `src/universe.cpp` (locates type-7 block and validates `size() >= 64`).
 
 ---
 
 ## 3. Current Work-in-Progress & Known Issues
 
-### `include/byte_reader.h` — `stars::ByteReader::stars_string()`
-Currently unfinished/buggy (the `test()` call in `src/main.cpp` on `golem = {0x04, 0xb6, 0x75, 0x2d, 0xbf}` does not decode `"Golem"` yet):
-1. **Wrong switch variable (line 129):** `switch (n2)` switches on the table index `n2` instead of the escape nibble `n` (`0xB`–`0xE`). For example, `"G"` (`0xB, 6`) skips output and `"m"` (`0xD, 0xB`) decodes from table `0xB` instead of `0xD`.
-2. **`0xF` raw-ASCII escape unreachable (line 127):** `if (n >= 0xB && n <= 0xE)` excludes `0xF`, so `case 0xF:` is never reached.
-   - When `n == 0xF`, do **not** unconditionally read `n2` first: a lone trailing `0xF` nibble (like the final `0xF` in `0xbf` of `"Golem"`) is padding at the end of the byte stream.
-3. **Broken `case 0xF:` block (lines 142–150):** The `if ((total_nibbles - nib) < 2)` braces wrap the `lo`/`hi` raw-byte decode after an unconditional `break;`, making the raw-character path dead code. Also, `break;` only exits the `switch`, not the outer `while` loop.
-4. **Bounds check ordering (lines 104–110):** `pos += byte_len;` runs before checking `has(byte_len)`, so truncated input can read past `data + size`. Check `has(byte_len)` before advancing `pos` (or before `pos += byte_len`).
-5. **Nibble count overflow (line 103):** `uint8_t total_nibbles = byte_len * 2;` overflows `uint8_t` when `byte_len >= 128`. Use `size_t`.
-6. **Empty string (`byte_len == 0`) handling (line 107):** Currently sets `failed = true`. Confirm against real `.XY`/`.M*` strings whether `byte_len == 0` should return `""` with `ok() == true`.
-7. **Truncated 2-nibble escape:** Guard `nib < total_nibbles` before calling `next_nibble()` for `0xB`–`0xE` escapes.
+### `include/universe.h` & `src/universe.cpp` — `stars::parse_universe()` (Phase 3 WIP)
+- Currently locates the type-7 block and checks `type7->data.size() >= 64`, then returns `true` without unpacking any fields yet.
+- Remaining work: unpack type-7 settings fields (`gameId`, `size`, `density`, `playerCount`, `planetCount`, `startDist`, `settings`, game `name`) via `ByteReader`, then unpack `xy.xyPlanetTrailer` (`planetCount` × 4-byte packed `dx`/`y`/`nameId` records starting from `x = 1000`) into `out.planets`.
+- Note: remember to re-run `premake5 gmake` (and refresh `compile_commands.json` if needed) so `src/universe.cpp` is included in `build/stars.make`.
 
-### `include/byte_reader.h` — `ByteReader::cstr()`
-- Lines 28–39: Reaching EOF without seeing `'\0'` returns the partial string without setting `failed = true`. Decide whether `cstr()` should require a NUL terminator.
+### `include/byte_reader.h` — minor `cstr()` edge case
+- On an empty buffer (`size == 0`), `while (has(1))` never runs so `cstr()` returns `""` without setting `failed = true`.
 
-### `src/main.cpp` & `include/main.h`
-- `main()` has `stack_arena` allocation, resource check, `gtk_init`, and `create_main_window_800x600` commented out, running only `test()`. Restore `main()` once `ByteReader` testing is finished or moved to a separate test target/flag.
-- `include/main.h` still holds `stars_charset[]` and `void test();`.
+### `include/main.h`
+- Still has leftover `void test();` declaration (no longer defined in `src/main.cpp`) and `stars_charset[]`.
 
 ### Other Placeholders
 - **`src/title.cpp`:** `New Game`, `Continue`, and post-load action are placeholder message dialogs; galaxy map view is not implemented yet.
@@ -56,14 +56,11 @@ Currently unfinished/buggy (the `test()` call in `src/main.cpp` on `golem = {0x0
 ---
 
 ## 4. Next Steps
-1. **Fix and verify `ByteReader::stars_string()`** (guide the user as they edit `include/byte_reader.h`):
-   - Verify `"Golem"` (`{0x04, 0xb6, 0x75, 0x2d, 0xbf}`), raw `0xF`-escaped ASCII bytes, empty strings, and truncated/malformed inputs.
-   - Test decoding real strings from decrypted blocks in `resources/stars_sav/1.XY` and `resources/stars_sav/1.M1`.
-2. **Restore GTK startup in `src/main.cpp`** (and optionally extract `ByteReader` tests cleanly).
-3. **Parse `.XY` and `.M*` blocks with `ByteReader`:**
-   - Universe (`.XY`): type-7 header + `xyPlanetTrailer` planet coordinates and names.
-   - Turn (`.M*`): player, planet, fleet, and ship design blocks.
-4. **Implement the galaxy map view** triggered after `stars::load_game()` succeeds.
+1. **Finish `parse_universe()` in `src/universe.cpp`** and test it against `resources/stars_sav/1.XY` (verify game name, 160 planets, coordinates, and `nameId`s; wire into `load_game()` or a unit test).
+2. **Clean up minor repo housekeeping** (ignore `docs/stars_ghidra.md` and `__pycache__/`, untrack `.pyc`, remove unused `void test();` in `include/main.h`).
+3. **Parse `.M*` turn blocks with `ByteReader` (Phase 4):** player (type 6), planets (types 13/14), ship/starbase designs (type 26), fleets + waypoints (types 16/17 + 19/20), production queues (type 28).
+4. **Password check & companion `.H*`/`.X*` files (Phase 5).**
+5. **Implement the galaxy map view & persist Continue path (Phase 6)** triggered after `stars::load_game()` succeeds.
 
 ---
 
@@ -76,7 +73,8 @@ Currently unfinished/buggy (the `test()` call in `src/main.cpp` on `golem = {0x0
 ## 6. Key Files & Build/Run Commands
 - **Sample saves (turn 76, 3 players, 160 planets):** `resources/stars_sav/` (`1.XY`, `1.HST`, `1.M1`–`M3`, `1.H1`–`H3`, `1.X1`).
   - Known block types: `.XY` = `8` (header), `7` + `4 * planetCount` unencrypted planet trailer; `.M*` = `6` (players/races), `13`/`14` (detailed/partial planets), `28` (production queue), `26`/`27` & `16`/`17` (ship designs & fleets), `12`/`31` (messages/metadata).
-- **Reverse-engineering artifacts:** `docs/stars_ghidra.md` (gitignored, 148 MB), `stars.gpr`, `stars.rep/`, `docs/racewizard.cpp`, `tools/cipher/`.
+- **Reverse-engineering artifacts:** `docs/stars_ghidra.md` (148 MB, currently untracked — do not commit), `stars.gpr`, `stars.rep/`, `docs/racewizard.cpp`, `tools/cipher/`.
+- **Unit tests:** `tests/test_byte_reader.cpp`.
 - **Build & run:**
   - `make -C build config=debug_x64` / `release_x64` (or `Debug_x64` / `Release_x64` depending on Premake version — check `build/Makefile`).
-  - `compile.sh` (`config=Release_x64`) and `run.sh` (`bin/Release-windows/stars.exe`) are Windows/MSYS2 shortcuts.
+  - `compile.sh` (`config=Release_x64`) and `run.sh` (`bin/Release-windows/stars.exe`) are local-only Windows/MSYS2 convenience scripts (gitignored via `*.sh`).
